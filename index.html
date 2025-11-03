@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>koment.lk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        /* Style for interactive stars */
+        .star-icon {
+            cursor: pointer;
+            transition: color 0.1s ease;
+        }
+        /* Custom styles for tag pills */
+        .review-tag-pill:hover { background-color: #a855f7; }
+        .qa-tag-pill:hover { background-color: #10b981; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+
+    <div id="loading-spinner" class="fixed inset-0 bg-gray-900/90 flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-purple-500"></div>
+    </div>
+    
+    <div id="notification-area" class="fixed top-4 right-4 z-50 space-y-2"></div>
+    <header class="bg-gray-800 shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto p-4 flex justify-between items-center flex-wrap gap-2">
+            <h1 class="text-3xl font-extrabold text-blue-300">Koment.lk</h1>
+            <div class="flex items-center gap-4 flex-wrap">
+                <div id="user-info" class="text-sm font-medium text-gray-400">
+                    </div>
+                <button id="set-name-btn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition duration-200">
+                    Set Display Name
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700">
+            <h2 class="text-2xl font-bold text-white mb-2">Welcome to the Open Community Forum!</h2>
+            <p class="text-gray-400">
+                This is your open forum to share honest feedback, post community reviews, and ask questions about any topic, product, or service. 
+                Your contributions are invaluable to the community! Start by posting a review or question below to get the conversation going.
+            </p>
+        </div>
+    </section>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <section class="lg:col-span-2 space-y-8">
+
+                <div class="bg-gray-800 p-6 rounded-xl shadow-2xl border border-purple-600/50">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-400">Leave Your Review</h3>
+                    <form id="review-form" class="space-y-4">
+                        
+                        <input type="text" id="review-title" placeholder="Review Title (e.g., 'A Great Experience!')" required
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-purple-500 focus:border-purple-500">
+
+                        <textarea id="review-content" rows="4" placeholder="Your detailed review about the topic or service..." required
+                                  class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-purple-500 focus:border-purple-500"></textarea>
+
+                        <input type="text" id="review-tags" placeholder="Tags (e.g., service, support, feedback, general)"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-purple-500 focus:border-purple-500">
+                        <div class="flex flex-col space-y-2">
+                            <label class="text-gray-300">Your Rating:</label>
+                            <div id="star-rating-input" class="flex items-center space-x-1 text-2xl">
+                                </div>
+                            <input type="hidden" id="review-rating" value="0" required>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg shadow-lg transition duration-200">
+                            Submit Review
+                        </button>
+                    </form>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-3xl font-bold text-white">Latest Community Reviews</h3>
+                    
+                    <div class="mb-4">
+                        <input type="text" id="review-tag-filter-input" placeholder="Search Reviews by tag (e.g., support). Click a tag to filter!"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-purple-500 focus:border-purple-500"
+                               oninput="filterReviewsByTag(this.value)">
+                    </div>
+                    <div id="reviews-list" class="space-y-6">
+                        <p class="text-gray-400" id="no-reviews-message">Loading reviews...</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="lg:col-span-1 space-y-8">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-2xl border border-gray-700">
+                    <h3 class="text-2xl font-semibold mb-4 text-white">Ask a Question</h3>
+                    <form id="qa-form" class="space-y-4">
+                        
+                        <textarea id="qa-question" rows="3" placeholder="What is your question about this topic or service?" required
+                                  class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-green-500 focus:border-green-500"></textarea>
+
+                        <input type="text" id="qa-tags" placeholder="Tags (e.g., troubleshooting, integration, security)"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-green-500 focus:border-green-500">
+                        <button type="submit" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-lg transition duration-200">
+                            Post Question
+                        </button>
+                    </form>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-bold text-white">Community Q&A</h3>
+                    
+                    <div class="mb-4">
+                        <input type="text" id="tag-filter-input" placeholder="Search Q&A by tag (e.g., setup). Click a tag to filter!"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-green-500 focus:border-green-500"
+                               oninput="filterQAByTag(this.value)">
+                    </div>
+                    <div id="qa-list" class="space-y-4 p-4 bg-gray-800 rounded-xl border border-gray-700">
+                        <p class="text-gray-400" id="no-qa-message">Loading questions...</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    
+    <div id="name-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-6 rounded-xl shadow-2xl w-full max-w-sm border border-blue-600">
+            <h3 class="text-xl font-bold text-white mb-4">Set Your Display Name</h3>
+            <form id="name-form" class="space-y-4">
+                <input type="text" id="display-name-input" placeholder="Enter your public name (e.g., 'ReviewGuru')" required maxlength="20"
+                       class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-blue-500 focus:border-blue-500">
+                <div class="flex justify-end space-space-x-2">
+                    <button type="button" id="cancel-name-btn" class="py-2 px-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg">
+                        Save Name
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, serverTimestamp, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- FIREBASE CONFIGURATION: YOU MUST EDIT THIS OBJECT! ---
+        // 🚨 IMPORTANT: Replace the placeholder values with your actual config 
+        // from your Firebase Project Settings (Web App).
+
+        const firebaseConfig = {
+              apiKey: "AIzaSyAzCBocTOH2F_LcEFvHG-YP8EGwdh_6Hm4",
+              authDomain: "komentlk.firebaseapp.com",
+              projectId: "komentlk",
+              storageBucket: "komentlk.firebasestorage.app",
+              messagingSenderId: "756226454183",
+              appId: "1:756226454183:web:3a2adf7fbc3eaa49e4e182"
+        };
+
+        // Set variables based on the new config (No need to change these lines)
+        const appId = firebaseConfig.projectId || 'default-project-id'; 
+        const initialAuthToken = null; 
+        
+        // --- FIREBASE INITIALIZATION ---
+        let app, db, auth, currentUserId = 'unknown-user';
+        let currentDisplayName = 'Anonymous';
+
+        // --- GLOBAL STATE FOR FILTERING ---
+        let allQuestions = []; 
+        let currentFilterTag = ''; 
+        let allReviews = []; 
+        let currentReviewFilterTag = ''; 
+
+        // Helper to convert Firebase timestamp to a readable string
+        const formatDate = (timestamp) => {
+            if (timestamp && timestamp.toDate) {
+                return timestamp.toDate().toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+            }
+            if (timestamp instanceof Date) {
+                 return timestamp.toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+            }
+            return 'N/A';
+        };
+
+        const getDisplayName = (userId) => {
+            if (userId === currentUserId) {
+                return currentDisplayName;
+            }
+            // Special case for our sample user
+            if (userId === 'sample-user-id') {
+                return 'Sample User';
+            }
+            return `User_${userId.substring(0, 8)}...`;
+        };
+
+        // --- NOTIFICATION SYSTEM ---
+        const showNotification = (message, type = 'info') => {
+            const area = document.getElementById('notification-area');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-600',
+                info: 'bg-blue-500'
+            };
+            const notification = document.createElement('div');
+            notification.className = `p-3 rounded-lg shadow-xl text-white font-semibold ${colors[type] || colors.info} transition-all duration-300 transform translate-x-full opacity-0 max-w-sm`;
+            notification.textContent = message;
+            area.appendChild(notification);
+
+            // Show animation
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full', 'opacity-0');
+                notification.classList.add('translate-x-0', 'opacity-100');
+            }, 10); 
+
+            // Hide animation
+            setTimeout(() => {
+                notification.classList.remove('translate-x-0', 'opacity-100');
+                notification.classList.add('translate-x-full', 'opacity-0');
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 300); 
+            }, 4000); 
+        };
+        
+        // --- PROFILE LOGIC (Private Data) ---
+        // SIMPLIFIED PATH FOR GITHUB PAGES
+        const getProfileDocRef = (userId) => {
+            return doc(db, 'users', userId, 'profile', 'data');
+        };
+
+        const loadDisplayName = async () => {
+            if (!currentUserId || currentUserId === 'unknown-user') return;
+
+            try {
+                const profileRef = getProfileDocRef(currentUserId);
+                const profileSnap = await getDoc(profileRef);
+
+                if (profileSnap.exists() && profileSnap.data().displayName) {
+                    currentDisplayName = profileSnap.data().displayName;
+                } else {
+                    currentDisplayName = `Guest_${currentUserId.substring(0, 4)}`;
+                }
+                
+                document.getElementById('user-info').innerHTML = `
+                    Logged in as: 
+                    <span class="text-white font-semibold">${currentDisplayName}</span>
+                `;
+
+            } catch (error) {
+                console.warn("Could not load display name, using default.", error);
+                currentDisplayName = `Guest_${currentUserId.substring(0, 4)}`;
+                document.getElementById('user-info').innerHTML = `
+                    Logged in as: 
+                    <span class="text-white font-semibold">${currentDisplayName}</span>
+                `;
+            }
+        };
+
+        const handleNameSave = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('display-name-input');
+            const newName = input.value.trim();
+
+            if (!newName || newName.length < 3 || newName.length > 20) {
+                showNotification("Display name must be between 3 and 20 characters.", 'error');
+                return;
+            }
+
+            try {
+                const profileRef = getProfileDocRef(currentUserId);
+                await setDoc(profileRef, { displayName: newName }, { merge: true });
+                
+                currentDisplayName = newName;
+                document.getElementById('user-info').innerHTML = `
+                    Logged in as: 
+                    <span class="text-white font-semibold">${currentDisplayName}</span>
+                `;
+                document.getElementById('name-modal').classList.add('hidden');
+                showNotification(`Display name saved as: ${newName}`, 'success');
+
+            } catch (error) {
+                console.error("Error saving display name:", error);
+                showNotification("Error saving display name. See console.", 'error');
+            }
+        };
+
+        // --- FIREBASE COLLECTION REFERENCES (Public Data) ---
+        // SIMPLIFIED PATHS FOR GITHUB PAGES
+        const getReviewsCollectionRef = () => collection(db, 'public_reviews');
+        const getQACollectionRef = () => collection(db, 'public_qa');
+        const getSetupDocRef = () => doc(db, 'setup_status', 'initial_data_v3');
+
+        // --- INITIAL DATA FUNCTION ---
+        const addInitialData = async () => {
+            try {
+                const setupDocRef = getSetupDocRef();
+                const setupSnap = await getDoc(setupDocRef);
+
+                if (setupSnap.exists()) {
+                    return; // Data already initialized
+                }
+
+                console.log("Adding initial example data...");
+
+                // 1. Add Sample Review
+                await setDoc(doc(getReviewsCollectionRef(), 'sample_review_1'), {
+                    userId: 'sample-user-id',
+                    displayName: 'Sample User',
+                    title: "Amazing Support Experience",
+                    content: "I reached out to the support team regarding a complicated integration issue, and they responded quickly and provided a solution within an hour. Highly recommend the team!",
+                    rating: 5,
+                    tags: ["support", "integration", "positive"],
+                    timestamp: new Date(), // Use Date for initial fixed data
+                });
+
+                // 2. Add Sample Q&A
+                await setDoc(doc(getQACollectionRef(), 'sample_qa_1'), {
+                    userId: 'sample-user-id',
+                    displayName: 'Sample User',
+                    question: "Is there a current known issue with the mobile app on iOS 17?",
+                    tags: ["troubleshooting", "mobile", "ios"],
+                    timestamp: new Date(new Date().getTime() - 86400000), // Posted yesterday
+                    answers: [{
+                        userId: 'system-answer',
+                        displayName: 'Admin Helper',
+                        content: "A temporary bug related to session persistence was fixed in the latest version 2.1.0. Please update your app.",
+                        timestamp: new Date()
+                    }]
+                });
+
+                // 3. Set the flag to prevent re-initialization
+                await setDoc(setupDocRef, { initialized: true, timestamp: serverTimestamp() });
+                console.log("Initial example data added successfully.");
+
+            } catch (error) {
+                console.error("Error adding initial data:", error);
+            }
+        };
+
+        const initFirebase = async () => {
+            // Check if firebaseConfig is empty and show a clear error
+            if (Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes('YOUR_')) {
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('reviews-list').innerHTML = `<p class="text-red-400 p-4 bg-gray-700 rounded-xl">
+                    <span class="font-bold text-xl">APP ERROR: Firebase Configuration Missing!</span>
+                    <br><br>
+                    You must **replace the placeholder values** in the <code>firebaseConfig</code> object (around line 420) with your actual Firebase project settings.
+                </p>`;
+                console.error("Firebase config is empty or invalid. Cannot initialize Firebase.");
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                await new Promise(resolve => {
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUserId = user.uid;
+                        } else {
+                            // Use Anonymous sign-in for GitHub Pages
+                            // This replaces the complex initialAuthToken logic
+                            await signInAnonymously(auth);
+                        }
+                        
+                        await loadDisplayName(); 
+                        await addInitialData(); 
+                        document.getElementById('loading-spinner').classList.add('hidden');
+                        resolve();
+                    });
+                });
+
+                if (db) {
+                    setupReviewListener();
+                    setupQAListener();
+                }
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('reviews-list').innerHTML = `<p class="text-red-400 p-4 bg-gray-700 rounded-xl">Error loading data. Please check your Firebase Console and security rules.</p>`;
+            }
+        };
+
+
+        // --- DATA LISTENERS (Real-time updates) ---
+
+        const setupReviewListener = () => {
+            const reviewsRef = getReviewsCollectionRef();
+            const q = query(reviewsRef); 
+
+            onSnapshot(q, (snapshot) => {
+                allReviews = []; 
+                snapshot.forEach(doc => {
+                    allReviews.push({ id: doc.id, ...doc.data() });
+                });
+                allReviews.sort((a, b) => (b.timestamp?.seconds || b.timestamp?.getTime() / 1000 || 0) - (a.timestamp?.seconds || a.timestamp?.getTime() / 1000 || 0)); 
+                renderReviews(); 
+            }, (error) => {
+                console.error("Error listening to reviews:", error);
+            });
+        };
+
+        const setupQAListener = () => {
+            const qaRef = getQACollectionRef();
+            const q = query(qaRef);
+
+            onSnapshot(q, (snapshot) => {
+                allQuestions = []; 
+                snapshot.forEach(doc => {
+                    allQuestions.push({ id: doc.id, ...doc.data() });
+                });
+                allQuestions.sort((a, b) => (b.timestamp?.seconds || b.timestamp?.getTime() / 1000 || 0) - (a.timestamp?.seconds || a.timestamp?.getTime() / 1000 || 0));
+                
+                renderQA(); 
+            }, (error) => {
+                console.error("Error listening to Q&A:", error);
+            });
+        };
+
+        // --- RENDERING FUNCTIONS ---
+        
+        const starSvg = (isFilled) => `
+            <svg class="w-6 h-6 star-icon ${isFilled ? 'text-yellow-400' : 'text-gray-600'} hover:text-yellow-300 transition duration-150" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+            </svg>
+        `;
+
+        const renderStars = (rating) => {
+            const roundedRating = Math.round(rating);
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += `<svg class="w-5 h-5 ${i <= roundedRating ? 'text-yellow-400' : 'text-gray-600'}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                </svg>`;
+            }
+            return `<div class="flex items-center space-x-1">${stars}</div>`;
+        };
+
+
+        const renderReviews = () => {
+            const filteredReviews = allReviews.filter(review => {
+                
+                // Filter by Tag
+                if (currentReviewFilterTag) {
+                    const tags = (review.tags || []);
+                    if (!tags.includes(currentReviewFilterTag)) return false;
+                }
+
+                return true;
+            });
+
+            const list = document.getElementById('reviews-list');
+            list.innerHTML = '';
+            
+            if (filteredReviews.length === 0) {
+                let message = 'Be the first to leave a review!';
+                if (currentReviewFilterTag) {
+                    message = `No reviews found matching the tag: <span class="font-bold text-red-400">#${currentReviewFilterTag}</span>`;
+                } 
+                list.innerHTML = `<p class="text-gray-400 p-4 rounded-xl bg-gray-700 border border-gray-600">${message}</p>`;
+                return;
+            }
+
+            filteredReviews.forEach(review => {
+                const reviewElement = document.createElement('div');
+                reviewElement.className = 'bg-gray-800 p-5 rounded-xl shadow-lg border border-gray-700 hover:border-purple-500 transition duration-300';
+                
+                const postedBy = getDisplayName(review.userId);
+
+                const tagsHtml = (review.tags || []).map(tag => 
+                    `<span data-tag="${tag}" class="review-tag-pill inline-block bg-gray-700 text-xs font-semibold px-2 py-0.5 rounded-full mr-2 cursor-pointer hover:bg-purple-500 transition duration-150">#${tag}</span>`
+                ).join('');
+
+                reviewElement.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-xl font-bold text-purple-400">${review.title}</h4>
+                        ${renderStars(review.rating)}
+                    </div>
+                    <p class="text-gray-300 mb-3">${review.content}</p>
+                    <div class="flex flex-wrap gap-y-2 mb-2">${tagsHtml}</div>
+                    
+                    <div class="flex justify-between items-center border-t border-gray-700 pt-3 mt-3">
+                        <div class="text-xs text-gray-500">
+                            <span>By: <span class="font-bold text-purple-300">${postedBy}</span></span>
+                            <span class="ml-4">Posted: ${formatDate(review.timestamp)}</span>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(reviewElement);
+            });
+
+            document.querySelectorAll('.review-tag-pill').forEach(pill => {
+                 pill.addEventListener('click', (e) => {
+                    const tag = e.target.dataset.tag;
+                    document.getElementById('review-tag-filter-input').value = tag;
+                    currentReviewFilterTag = tag;
+                    renderReviews();
+                 });
+            });
+        };
+
+        window.filterReviewsByTag = (inputValue) => {
+            currentReviewFilterTag = inputValue.trim().toLowerCase();
+            renderReviews();
+        };
+
+
+        const renderAnswers = (answers) => {
+            if (!answers || answers.length === 0) return '';
+            
+            let answersHtml = answers.map(answer => {
+                const answeredBy = getDisplayName(answer.userId);
+                const answerDate = formatDate(answer.timestamp);
+                
+                return `
+                    <div class="bg-gray-700 p-3 rounded-lg mt-2 border-l-4 border-gray-500">
+                        <p class="text-sm text-gray-300">${answer.content}</p>
+                        <div class="text-xs text-gray-500 mt-1 flex justify-between">
+                            <span>Answered by: <span class="font-bold text-gray-300">${answeredBy}</span></span>
+                            <span>${answerDate}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `<div class="mt-4 border-t border-gray-700 pt-2"><h5 class="text-sm font-semibold text-gray-300 mb-2">Answers (${answers.length})</h5>${answersHtml}</div>`;
+        };
+
+        const renderQA = () => {
+            const filteredQuestions = allQuestions.filter(qa => {
+                
+                // Filter by Tag
+                if (currentFilterTag) {
+                    const tags = (qa.tags || []);
+                    if (!tags.includes(currentFilterTag)) return false;
+                }
+                
+                return true;
+            });
+
+            const list = document.getElementById('qa-list');
+            list.innerHTML = '';
+            
+            if (filteredQuestions.length === 0) {
+                let message = 'No questions yet. Ask one!';
+                if (currentFilterTag) {
+                    message = `No questions found matching the tag: <span class="font-bold text-red-400">#${currentFilterTag}</span>`;
+                } 
+                list.innerHTML = `<p class="text-gray-400 p-4 rounded-xl bg-gray-700 border border-gray-600">${message}</p>`;
+                return;
+            }
+
+            filteredQuestions.forEach(qa => {
+                const askedBy = getDisplayName(qa.userId);
+
+                const tagsHtml = (qa.tags || []).map(tag => 
+                    `<span data-tag="${tag}" class="qa-tag-pill inline-block bg-gray-600 text-xs font-semibold px-2 py-0.5 rounded-full mr-2 cursor-pointer hover:bg-green-500 transition duration-150">#${tag}</span>`
+                ).join('');
+
+
+                const qaElement = document.createElement('div');
+                qaElement.className = 'p-4 bg-gray-700 rounded-xl border-l-4 border-green-500 shadow space-y-3';
+                qaElement.innerHTML = `
+                    <p class="font-semibold text-white">Q: ${qa.question}</p>
+                    <div class="flex flex-wrap gap-y-2 mb-2">${tagsHtml}</div>
+                    <div class="text-xs text-gray-400 flex justify-between">
+                        <span>Asked by: <span class="font-bold text-green-300">${askedBy}</span></span>
+                        <span>${formatDate(qa.timestamp)}</span>
+                    </div>
+                    
+                    <div id="answers-container-${qa.id}" class="answers-area">
+                        ${renderAnswers(qa.answers)}
+                    </div>
+
+                    <div class="answer-toggle-area">
+                        <button class="answer-btn text-sm text-green-400 hover:text-green-300 font-medium transition duration-150" 
+                                data-question-id="${qa.id}" 
+                                data-expanded="false">
+                            ${qa.answers?.length > 0 ? 'Add Reply' : 'Be the first to Answer'}
+                        </button>
+                    </div>
+
+                    <div id="answer-form-wrapper-${qa.id}" class="answer-form-wrapper hidden mt-3">
+                        <form data-question-id="${qa.id}" class="answer-form space-y-2">
+                            <textarea name="answer-content" rows="2" placeholder="Your helpful answer..." required
+                                      class="w-full p-2 bg-gray-600 border border-gray-500 rounded-lg text-white focus:ring-green-500 focus:border-green-500 text-sm"></textarea>
+                            <button type="submit" class="py-1 px-3 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition duration-200">
+                                Post Answer
+                            </button>
+                        </form>
+                    </div>
+                `;
+                list.appendChild(qaElement);
+            });
+            
+            document.querySelectorAll('.answer-btn').forEach(button => {
+                button.addEventListener('click', toggleAnswerForm);
+            });
+            document.querySelectorAll('.answer-form').forEach(form => {
+                form.addEventListener('submit', handleAnswerSubmit);
+            });
+            
+            document.querySelectorAll('.qa-tag-pill').forEach(pill => {
+                 pill.addEventListener('click', (e) => {
+                    const tag = e.target.dataset.tag;
+                    document.getElementById('tag-filter-input').value = tag;
+                    currentFilterTag = tag;
+                    renderQA();
+                 });
+            });
+        };
+
+        window.filterQAByTag = (inputValue) => {
+            currentFilterTag = inputValue.trim().toLowerCase();
+            renderQA();
+        };
+        
+        // --- INTERACTIVE STAR RATING LOGIC ---
+
+        const updateStars = (rating) => {
+            const starInputContainer = document.getElementById('star-rating-input');
+            const stars = starInputContainer.querySelectorAll('svg');
+            
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('text-gray-600');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-600');
+                }
+            });
+        };
+
+        const setupStarRating = () => {
+            const starInputContainer = document.getElementById('star-rating-input');
+            const hiddenRatingInput = document.getElementById('review-rating');
+
+            for (let i = 1; i <= 5; i++) {
+                const starWrapper = document.createElement('span');
+                starWrapper.innerHTML = starSvg(false);
+                const starSvgElement = starWrapper.firstElementChild; 
+
+                if (!starSvgElement) {
+                    console.error(`Failed to generate SVG element for rating star ${i}.`);
+                    continue; 
+                }
+
+                starSvgElement.dataset.ratingValue = i;
+                
+                starSvgElement.addEventListener('click', () => {
+                    const rating = parseInt(starSvgElement.dataset.ratingValue, 10);
+                    hiddenRatingInput.value = rating;
+                    updateStars(rating);
+                });
+
+                starSvgElement.addEventListener('mouseover', () => {
+                    const rating = parseInt(starSvgElement.dataset.ratingValue, 10);
+                    updateStars(rating);
+                });
+
+                starSvgElement.addEventListener('mouseout', () => {
+                    const currentRating = parseInt(hiddenRatingInput.value, 10);
+                    updateStars(currentRating);
+                });
+
+                starInputContainer.appendChild(starSvgElement);
+            }
+
+            // Default to 5 stars selected visually and numerically
+            hiddenRatingInput.value = 5;
+            updateStars(5); 
+        };
+        
+        // --- SUBMISSION HANDLERS ---
+
+        const handleReviewSubmit = async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('review-title').value.trim();
+            const content = document.getElementById('review-content').value.trim();
+            const rating = parseInt(document.getElementById('review-rating').value, 10);
+            const tagsInput = document.getElementById('review-tags').value.trim(); 
+
+            if (!title || !content || isNaN(rating) || rating < 1 || rating > 5) {
+                showNotification("Please ensure Title, Content, and a Rating are provided.", 'error');
+                return; 
+            }
+            
+            const tagsArray = tagsInput.split(',')
+                                       .map(tag => tag.trim().toLowerCase())
+                                       .filter(tag => tag.length > 0);
+
+
+            try {
+                const reviewsRef = getReviewsCollectionRef();
+                await addDoc(reviewsRef, {
+                    userId: currentUserId,
+                    displayName: currentDisplayName,
+                    title: title,
+                    content: content,
+                    rating: rating,
+                    tags: tagsArray, 
+                    timestamp: serverTimestamp(),
+                });
+
+                document.getElementById('review-form').reset();
+                document.getElementById('review-rating').value = 5; 
+                updateStars(5); 
+                showNotification("Review submitted successfully!", 'success');
+            } catch (error) {
+                console.error("Error adding review:", error);
+                showNotification("Failed to submit review. See console for details.", 'error');
+            }
+        };
+
+        const handleQASubmit = async (e) => {
+            e.preventDefault();
+            
+            const question = document.getElementById('qa-question').value.trim();
+            const tagsInput = document.getElementById('qa-tags').value.trim(); 
+
+            if (!question) {
+                showNotification("Question cannot be empty.", 'error');
+                return; 
+            }
+            
+            const tagsArray = tagsInput.split(',')
+                                       .map(tag => tag.trim().toLowerCase())
+                                       .filter(tag => tag.length > 0);
+
+            try {
+                const qaRef = getQACollectionRef();
+                await addDoc(qaRef, {
+                    userId: currentUserId,
+                    displayName: currentDisplayName,
+                    question: question,
+                    tags: tagsArray, 
+                    timestamp: serverTimestamp(),
+                    answers: [] 
+                });
+
+                document.getElementById('qa-form').reset();
+                showNotification("Question posted successfully!", 'success');
+            } catch (error) {
+                console.error("Error adding question:", error);
+                showNotification("Failed to post question. See console for details.", 'error');
+            }
+        };
+        
+        const toggleAnswerForm = (e) => {
+            const questionId = e.target.dataset.questionId;
+            const formWrapper = document.getElementById(`answer-form-wrapper-${questionId}`);
+            
+            formWrapper.classList.toggle('hidden');
+            e.target.textContent = formWrapper.classList.contains('hidden') ? 
+                (allQuestions.find(q => q.id === questionId)?.answers?.length > 0 ? 'Add Reply' : 'Be the first to Answer') : 
+                'Hide Reply Form';
+        };
+
+        const handleAnswerSubmit = async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const questionId = form.dataset.questionId;
+            const answerContent = form.elements['answer-content'].value.trim();
+
+            if (!answerContent) {
+                showNotification("Answer content cannot be empty.", 'error');
+                return;
+            }
+
+            try {
+                // IMPORTANT: Use the simplified collection reference here
+                const questionDocRef = doc(db, 'public_qa', questionId);
+                
+                const newAnswer = {
+                    userId: currentUserId,
+                    displayName: currentDisplayName,
+                    content: answerContent,
+                    timestamp: serverTimestamp() // Use server timestamp for answers
+                };
+
+                await updateDoc(questionDocRef, {
+                    answers: arrayUnion(newAnswer)
+                });
+                
+                form.reset();
+                const formWrapper = document.getElementById(`answer-form-wrapper-${questionId}`);
+                formWrapper.classList.add('hidden');
+                document.querySelector(`button[data-question-id="${questionId}"]`).textContent = 'Add Reply';
+                showNotification("Answer posted successfully!", 'success');
+
+
+            } catch (error) {
+                console.error("Error adding answer:", error);
+                showNotification("Failed to post answer. See console for details.", 'error');
+            }
+        };
+
+
+        // --- EVENT LISTENERS & INITIALIZATION ---
+
+        window.onload = () => {
+            setupStarRating(); 
+
+            // Modal listeners
+            document.getElementById('set-name-btn').addEventListener('click', () => {
+                document.getElementById('name-modal').classList.remove('hidden');
+                document.getElementById('display-name-input').value = currentDisplayName.startsWith('Guest_') ? '' : currentDisplayName;
+            });
+            document.getElementById('cancel-name-btn').addEventListener('click', () => {
+                document.getElementById('name-modal').classList.add('hidden');
+            });
+            document.getElementById('name-form').addEventListener('submit', handleNameSave);
+
+
+            // Form submission listeners
+            document.getElementById('review-form').addEventListener('submit', handleReviewSubmit);
+            document.getElementById('qa-form').addEventListener('submit', handleQASubmit);
+            
+            initFirebase();
+        };
+
+    </script>
+</body>
+</html>
